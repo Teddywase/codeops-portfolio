@@ -10,15 +10,20 @@ use Illuminate\Http\Request;
 class RestaurantController extends Controller
 {
     
-    public function index()
+    public function index(Request $request)
     {
-        // $restaurants = Restaurant::with('dishes')->paginate(10);
-        // return response()->json($restaurants);
+        $query = Restaurant::with('dishes');
 
-        $restaurants = Restaurant::with('dishes')->get();
+        if ($request->has('area')) {
+            $query->where('area', $request->area);
+        }
+        if ($request->query('sort') === 'name') {
+            $query->orderBy('name', 'asc');
+        }
+
+        $restaurants = $query->paginate(10);
         return RestaurantResource::collection($restaurants);
     }
-
 
     public function store(Request $request)
     {
