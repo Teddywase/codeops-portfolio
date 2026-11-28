@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
 class Restaurant extends Model
 {
@@ -21,6 +22,26 @@ class Restaurant extends Model
             'phone' => 'string',
             'opening_hours' => 'string'
         ];
+    }
+
+    public function scopeSearch(Builder $query, string $searchTerm): Builder
+    {
+        return $query->where('name', 'like', '%' . $searchTerm .'%');
+    }
+    public function scopeFilterArea(Builder $query, string $area): Builder
+    {
+        return $query->where('area', $area);
+    }
+
+    public function scopeSortBy(Builder $query, string $sortField = 'name'): Builder
+    {
+        // Only allow sorting by specific columns for security
+        $allowedSorts = ['name', 'area', 'created_at'];
+        if (!in_array($sortField, $allowedSorts)) {
+            $sortField = 'name';
+        }
+
+        return $query->orderBy($sortField, 'asc');
     }
 
 }

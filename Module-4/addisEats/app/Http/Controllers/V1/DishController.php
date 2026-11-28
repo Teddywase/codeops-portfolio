@@ -12,73 +12,33 @@ class DishController extends Controller
     public function index(Request $request)
     {
 
-        // $query = Dish::with('restaurant');
-
-        // if ($request->has('fasting')) {
-        //     $query->where('is_fasting', $request->boolean('fasting'));
-        // }
-
-        // if ($request->has('area')) {
-        //     $query->where('area', $request->area);
-        // }
-
-        // $dishes = $query->paginate(15);
-
-        // return DishResource::collection($dishes);
-
-        // Get all dishes
-        // Get all dishes
-        $dishes = Dish::all();
-
-        // Choose Collection method (defaults to 'all')
-        $method = $request->query('method', 'all');
-
-        // Get the current page from the URL (e.g., ?page=2)
-        $page = $request->query('page', 1);
-
-        // Match expression
-        $result = match ($method) {
-            'all' => $dishes,
-
-            'filter' => $dishes->filter(fn($dish) => $dish->price_in_santim < 40000)->values(),
-
-            'map' => $dishes->map(fn($dish) => [
-                'name' => $dish->name,
-                'price' => $dish->price_in_santim,
-                'new_price' => $dish->price_in_santim * 1.10
-            ])->values(),
-
-            'pluck' => $dishes->pluck('name'),
-
-            'sum' => ['total' => $dishes->sum('price_in_santim')],
-
-            'sort' => $dishes->sortBy('price_in_santim')->values(),
-
-            'group' => $dishes->groupBy('restaurant_id'),
-
-            'first' => $dishes->first(),
-
-            'contains' => ['has_tibs' => $dishes->contains('name', 'Tibs')],
-
-            'each' => (function () use ($dishes) {
-                    $result = [];
-                    $dishes->each(fn($dish) => $result[] = $dish->name);
-                    return $result;
-                })(),
-
-            default => ['message' => 'Invalid collection method', 'status' => 400],
-        };
-
-        // Handle the invalid method error
-        if (isset($result['status']) && $result['status'] === 400) {
-            return response()->json($result, 400);
+        // return response()->json($result);
+        $query = Dish::with('restaurant');
+        // $dishes = Dish::all();
+        // 2. Apply the Fasting Scope (if the parameter exists)
+        if ($request->has('fasting')) {
+            // We use $request->boolean() to safely convert "1", "true", "0", "false" to a boolean
+            $query->fasting($request->boolean('fasting'));
         }
 
-        if ($result instanceof \Illuminate\Support\Collection) {
-            $result = $result->forPage($page, 10)->values();
+        // 3. Apply the Area Scope
+        if ($request->has('area')) {
+            $query->inArea($request->query('area'));
         }
 
-        return response()->json($result);
+        // 4. Apply the Max Price Scope
+        if ($request->has('max_price')) {
+            $query->maxPrice((int) $request->query('max_price'));
+        }
+
+        // 5. Paginate the results (15 per page) and return the Resource
+        $dishes = $query->paginate(15);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Dishes retrieved successfully.',
+                DishResource::collection($dishes),
+        ], 200);
     }
 
     public function store(Request $request)
@@ -93,6 +53,36 @@ class DishController extends Controller
 
         $dish = Dish::create($validated);
         return response()->json($dish, 201);
+    }
+
+    public function show(Dish $dish)
+    {
+        $dish->load('restaurant');
+        return new DishResource($dish);
+    }
+
+    public function update(Request $request, Dish $dish)
+    {
+        $validated = $request->validate([
+            'name' => 'sometimes|string|max:255',
+            'restaurant_id' => 'sometimes|exists:restaurants,id',
+            'price_in_santim' => 'sometimes|integer|min:0',
+            'is_fasting' => 'sometimes|boolean',
+            'area' => 'sometimes|string|max:255',
+        ]);
+
+        $dish->update($validated);
+
+        return new DishResource($dish);
+    }
+
+
+    public function destroy(Dish $dish)
+    {
+        $dish->delete();
+
+        // Standard REST practice for delete: 204 No Content
+        return response()->noContent();
     }
 
 }

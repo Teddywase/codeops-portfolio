@@ -15,10 +15,13 @@ class RestaurantController extends Controller
         $query = Restaurant::with('dishes');
 
         if ($request->has('area')) {
-            $query->where('area', $request->area);
+            $query->filterArea($request->query('area'));
         }
-        if ($request->query('sort') === 'name') {
-            $query->orderBy('name', 'asc');
+        if ($request->has('search')) {
+            $query->search($request->query('search'));
+        }
+        if ($request->has('sort')) {
+            $query->sortBy($request->query('sort'));
         }
 
         $restaurants = $query->paginate(10);
