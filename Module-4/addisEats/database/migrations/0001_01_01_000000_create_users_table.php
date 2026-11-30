@@ -16,7 +16,8 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->string('password');
-            $table->string('role')->default('customer');
+            // $table->string('role')->default('customer');
+            $table->foreignId('role_id')->default(2)->constrained('roles');
             $table->string('telebirr_number')->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->rememberToken();

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Role;
 use App\Models\User;
 use App\Models\Restaurant;
 use App\Models\Dish;
@@ -17,11 +18,23 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // 1. Create the Roles
+        $adminRole = Role::create(['name' => 'admin']);
+        $customerRole = Role::create(['name' => 'customer']);
+        $ownerRole = Role::create(['name' => 'owner']);
 
+        // 2. Create an Admin User
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Admin User',
+            'email' => 'admin@example.com',
+            'role_id' => $adminRole->id,
+        ]);
+
+        // 3. Create a Customer User
+        User::factory()->create([
+            'name' => 'Test Customer',
+            'email' => 'customer@example.com',
+            'role_id' => $customerRole->id,
         ]);
 
         Restaurant::factory()->count(5)->create();
@@ -32,7 +45,5 @@ class DatabaseSeeder extends Seeder
                 'area' => $restaurant->area,
             ]);
         });
-
-
     }
 }
