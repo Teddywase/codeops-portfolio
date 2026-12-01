@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\V1\AuthController;
 use App\Http\Controllers\V1\RestaurantController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\V1\DishController;
@@ -33,6 +34,11 @@ Route::get('/health', function () {
 
 
 Route::prefix('v1')->group(function () {
+
+    Route::controller(AuthController::class)->group(function () {
+        Route::post('/register', 'register');
+        Route::post('/login', 'login');
+    });
 
     Route::controller(DishController::class)->group(function () {
         Route::get('/dishes', 'index');

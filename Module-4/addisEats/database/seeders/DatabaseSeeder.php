@@ -25,18 +25,22 @@ class DatabaseSeeder extends Seeder
 
         // 2. Create an Admin User
         User::factory()->create([
-            'name' => 'Admin User',
-            'email' => 'admin@example.com',
+            'name' => 'Admin',
             'role_id' => $adminRole->id,
         ]);
 
         // 3. Create a Customer User
         User::factory()->create([
-            'name' => 'Test Customer',
-            'email' => 'customer@example.com',
+            'name' => 'Customer',
             'role_id' => $customerRole->id,
         ]);
 
+        // 4. Create an Owner user
+        User::factory()->create([
+            'name'=> 'Owner',
+            'role_id' => $ownerRole->id,
+        ]);
+        
         Restaurant::factory()->count(5)->create();
 
         Restaurant::all()->each(function ($restaurant) {
