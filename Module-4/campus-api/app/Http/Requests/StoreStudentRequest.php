@@ -12,7 +12,7 @@ class StoreStudentRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -23,7 +23,11 @@ class StoreStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+
+            'user_id' => 'required|exists:users,id',
+            'department_id' => 'required|exists:departments,id',
+            'student_number' => 'required|unique:students,student_number',
+            'admission_year' => 'required|integer|max:' . (date('Y') + 1),
         ];
     }
 }

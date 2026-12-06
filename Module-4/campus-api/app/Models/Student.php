@@ -9,4 +9,25 @@ class Student extends Model
 {
     /** @use HasFactory<\Database\Factories\StudentFactory> */
     use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'department_id',
+        'student_number',
+        'admission_year',
+    ];
+
+    protected $casts = [
+        'admission_year' => 'int',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
 }

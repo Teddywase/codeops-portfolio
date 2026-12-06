@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Student;
 use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
+use Illuminate\Http\JsonResponse;
 
 class StudentController extends Controller
 {
@@ -19,9 +20,12 @@ class StudentController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreStudentRequest $request)
+    public function store(StoreStudentRequest $request): JsonResponse
     {
-        //
+        return response()->json([
+            'data' => Student::create($request->validated()),
+            'message' => 'Student created successfully'
+        ], 201);
     }
 
     /**

@@ -15,4 +15,9 @@ class Department extends Model
         'name',
         'description',
     ];
+
+    public function students()
+    {
+        return $this->hasMany(Student::class);
+    }
 }
