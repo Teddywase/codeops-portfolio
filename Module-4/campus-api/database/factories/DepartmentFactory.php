@@ -18,7 +18,15 @@ class DepartmentFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'code' => strtoupper(fake()->unique()->lexify('DEPT????')),
+            'name' => fake()->unique()->company() . ' Department',
+            'description' => fake()->sentence(),
+            'is_active' => true,
         ];
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn(): array => ['is_active' => false]);
     }
 }
