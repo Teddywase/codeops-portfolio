@@ -15,12 +15,14 @@ return new class extends Migration {
             $table->foreignId('user_id')->unique()->constrained()->cascadeOnDelete();
             $table->foreignId('department_id')->nullable()->constrained()->restrictOnDelete();
             $table->string('student_number', 32)->unique();
-            $table->smallInteger('admission_year');
+            $table->string('first_name', 100);
+            $table->string('last_name', 100);
+            $table->date('date_of_birth')->nullable();
+            $table->string('status', 20)->default('active')->index();
             $table->timestampsTz();
 
             $table->index('department_id');
             $table->index('student_number');
-            $table->index('admission_year');
         });
     }
 

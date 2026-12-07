@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Api\V1;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
-class StoreStudentRequest extends FormRequest
+class UpdateStudentRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -22,12 +23,14 @@ class StoreStudentRequest extends FormRequest
      */
     public function rules(): array
     {
+        $student = $this->route('student');
         return [
-
-            'user_id' => 'required|exists:users,id',
             'department_id' => 'required|exists:departments,id',
-            'student_number' => 'required|unique:students,student_number',
-            'admission_year' => 'required|integer|max:' . (date('Y') + 1),
+            'student_number' => ['sometimes', 'required', Rule::unique('students', 'student_number')->ignore($student)],
+            'first_name' => 'required|string',
+            'last_name' => 'required|string',
+            'date_of_birth' => 'required|date',
+            'status' => 'required|in:active,inactive',
         ];
     }
 }
