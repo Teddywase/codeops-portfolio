@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Students\RegisterStudentAction;
 use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Http\Requests\Api\V1\StoreStudentRequest;
@@ -12,6 +13,7 @@ use App\Queries\ListStudentsQuery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 
 class StudentController extends Controller
 {
@@ -26,7 +28,7 @@ class StudentController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreStudentRequest $request): JsonResponse
+    public function store(StoreStudentRequest $request, RegisterStudentAction $registerStudentAction): JsonResponse
     {
         $user = User::create(
             [
@@ -37,19 +39,10 @@ class StudentController extends Controller
             ]
         );
 
-        $student = Student::create(
-            [
-                'user_id' => $user->id,
-                'department_id' => $request->department_id,
-                'student_number' => $request->student_number,
-                'first_name' => $request->first_name,
-                'last_name' => $request->last_name,
-                'date_of_birth' => $request->date_of_birth,
-                'status' => "active",
-            ]
-        );
+        $student = $registerStudentAction->execute($request->validated());
+
         return response()->json([
-            'data' => StudentResource::make($student->load('department', 'user')),
+            'data' => StudentResource::make($student),
             'message' => 'Student created successfully'
         ], 201);
     }
