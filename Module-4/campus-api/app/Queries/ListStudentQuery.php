@@ -16,7 +16,7 @@ final class ListStudentsQuery
     {
         return Student::query()
             ->filter([
-                'department_id' => $request->has('department_id') ? $request->int('department_id') : null,
+                'department_id' => $request->has('department_id') ? $request->department_id : null,
                 'search' => $request->string('search')->trim()->toString() ?: null,
             ])
             ->orderBy('student_number')
