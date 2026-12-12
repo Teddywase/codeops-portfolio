@@ -29,4 +29,15 @@ class StoreRestaurantRequest extends FormRequest
             'opening_hours' => ['required', 'string', 'max:255'],
         ];
     }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'name' => is_string($this->name) ? trim($this->name) : $this->name,
+            'price_in_santim' => is_numeric($this->price_in_santim) 
+                ? (int) $this->price_in_santim 
+                : $this->price_in_santim,
+            'is_fasting' => filter_var($this->is_fasting, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? false,
+        ]);
+    }
 }

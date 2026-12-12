@@ -13,19 +13,19 @@ Route::prefix('v1')->group(function () {
 
     Route::controller(DishController::class)->group(function () {
         Route::get('/dishes', 'index');
-        Route::get('/dishes/{dish}', 'show');
-        Route::patch('/dishes/{id}', 'update');
+        Route::get('/dishes/{dish}', 'show')->whereNumber('dish');
+        Route::patch('/dishes/{id}', 'update')->whereNumber('dish');
         Route::post('/dishes', 'store');
-        Route::delete('/dishes/{id}', 'destroy');
+        Route::delete('/dishes/{id}', 'destroy')->whereNumber('dish');
 
     });
 
     Route::controller(RestaurantController::class)->group(function () {
         Route::get('/restaurants', 'index');
         Route::post('/restaurants', 'store');
-        Route::get('/restaurants/{id}', 'show');
-        Route::patch('/restaurants/{id}', 'update');
-        Route::delete('/restaurants/{id}', 'destroy');
+        Route::get('/restaurants/{id}', 'show')->whereNumber('id');
+        Route::patch('/restaurants/{id}', 'update')->whereNumber('id');
+        Route::delete('/restaurants/{id}', 'destroy')->whereNumber('id');
     });
 
 });
