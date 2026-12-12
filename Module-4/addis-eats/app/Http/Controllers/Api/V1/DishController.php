@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Requests\Api\V1\IndexDishRequest;
 use App\Models\Dish;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\DishResource;
@@ -13,11 +14,12 @@ class DishController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(IndexDishRequest $request): JsonResponse
     {
-        $query = Dish::with('restaurant');
-
-        $dishes = $query->paginate(15);
+        $dishes = Dish::query()
+            ->with('restaurant')
+            ->filter($request->filters())
+            ->paginate($request->input('per_page', 15));
 
         return response()->json([
             'success' => true,
@@ -72,6 +74,7 @@ class DishController extends Controller
 
         $dish->update($validated);
 
+        
         return response()->json([
             'message' => 'Dish updated successfully',
             'data' => $dish->fresh()
