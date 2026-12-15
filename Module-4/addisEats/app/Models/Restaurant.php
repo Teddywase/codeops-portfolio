@@ -5,28 +5,27 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Restaurant extends Model
 {
     use HasFactory;
-    protected $fillable = ['name', 'area', 'phone', 'opening_hours'];
-    public function dishes()
-    {
-        return $this->hasMany(Dish::class);
-    }
+    protected $fillable = ['name', 'area', 'phone', 'opening_hours', 'is_accepting_orders'];
     protected function casts(): array
     {
         return [
             'name' => 'string',
             'area' => 'string',
             'phone' => 'string',
-            'opening_hours' => 'string'
+            'opening_hours' => 'string',
+            'is_accepting_orders' => 'boolean',
         ];
     }
 
     public function scopeSearch(Builder $query, string $searchTerm): Builder
     {
-        return $query->where('name', 'like', '%' . $searchTerm .'%');
+        return $query->where('name', 'like', '%' . $searchTerm . '%');
     }
     public function scopeFilterArea(Builder $query, string $area): Builder
     {
@@ -42,6 +41,20 @@ class Restaurant extends Model
         }
 
         return $query->orderBy($sortField, 'asc');
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+    public function dishes()
+    {
+        return $this->hasMany(Dish::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 
 }

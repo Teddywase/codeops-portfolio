@@ -14,10 +14,10 @@ return new class extends Migration
         Schema::create('dishes', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->foreignId('restaurant_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('restaurant_id')->constrained('restaurants')->cascadeOnDelete();
             $table->integer('price_in_santim');
             $table->boolean('is_fasting')->default(false);
-            $table->string('area');
+            $table->boolean('is_available')->default(true);
             $table->timestamps();
         });
     }

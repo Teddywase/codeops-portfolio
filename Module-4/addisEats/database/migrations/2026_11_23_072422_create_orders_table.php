@@ -12,11 +12,12 @@ return new class extends Migration {
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete(); 
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('restaurant_id')->constrained()->restrictOnDelete();
             $table->string('area');
             $table->integer('delivery_fee_in_santim')->default(0);
             $table->integer('total_in_santim');
-            $table->string('status')->default('pending'); 
+            $table->string('status')->default('pending');
             $table->timestamps();
         });
     }
