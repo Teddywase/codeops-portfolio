@@ -37,16 +37,25 @@ class DatabaseSeeder extends Seeder
 
         // 4. Create an Owner user
         User::factory()->create([
-            'name'=> 'Owner',
+            'name' => 'Owner',
             'role_id' => $ownerRole->id,
         ]);
-        
-        Restaurant::factory()->count(5)->create();
 
-        Restaurant::all()->each(function ($restaurant) {
-            Dish::factory(5)->create([
+        $owners = User::factory()->count(5)->create([
+            'role_id' => $ownerRole->id,
+        ]);
+
+        // 5. Create one restaurant per owner, using the owner's ID
+        $owners->each(function ($owner) {
+            Restaurant::factory()->create([
+                'user_id' => $owner->id,
+            ]);
+        });
+
+        // 6. Seed dishes for each restaurant
+        Restaurant::all()->each(function (Restaurant $restaurant) {
+            Dish::factory()->count(5)->create([
                 'restaurant_id' => $restaurant->id,
-                'area' => $restaurant->area,
             ]);
         });
     }

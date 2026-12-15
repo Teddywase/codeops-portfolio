@@ -41,14 +41,9 @@ class DishFactory extends Factory
             ),
 
             'is_fasting' => fake()->boolean(),
-
-            'area' => fake()->randomElement([
-                'Bole',
-                'Piazza',
-                'Kazanchis',
-                'Mexico',
-                'CMC',
-            ]),
+            
+            'is_available' => fake()->boolean(),
+            
         ];
     }
 }

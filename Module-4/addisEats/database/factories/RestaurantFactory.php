@@ -31,8 +31,10 @@ class RestaurantFactory extends Factory
             ]),
 
             'phone' => fake()->numerify('09########'),
-
+            
             'opening_hours' => '08:00-22:00',
+            
+            'is_accepting_orders'=>fake()->boolean(),
         ];
     }
 }
