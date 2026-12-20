@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\V1\AuthController;
+use App\Http\Controllers\V1\OrderController;
 use App\Http\Controllers\V1\RestaurantController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\V1\DishController;
@@ -53,17 +54,11 @@ Route::prefix('v1')->group(function () {
         Route::put('/restaurants/{restaurant}', 'update');
     });
 
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/dishes', [DishController::class, 'store']);
+        Route::post('/orders', [OrderController::class, 'store']);
+        Route::get('/my-orders', [OrderController::class, 'myOrders']);
+    });
+
 });
 
-
-
-// Route::post('/register', [AuthController::class, 'register']);
-// Route::post('/login', [AuthController::class, 'login']);
-// Route::get('/dishes', [DishController::class, 'index']);
-
-
-// Route::middleware('auth:sanctum')->group(function () {
-//     Route::post('/dishes', [DishController::class, 'store']);
-//     Route::post('/orders', [OrderController::class, 'store']);
-//     Route::get('/my-orders', [OrderController::class, 'myOrders']);
-// });
