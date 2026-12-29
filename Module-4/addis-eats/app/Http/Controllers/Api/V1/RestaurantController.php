@@ -2,93 +2,61 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Restaurants\CreateRestaurantAction;
+use App\Actions\Restaurants\UpdateRestaurantAction;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\IndexRestaurantRequest;
 use App\Http\Requests\Api\V1\StoreRestaurantRequest;
 use App\Http\Requests\Api\V1\UpdateRestaurantRequest;
 use App\Http\Resources\Api\V1\RestaurantResource;
 use App\Models\Restaurant;
+use App\Queries\ListRestaurantsQuery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class RestaurantController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(IndexRestaurantRequest $request, ListRestaurantsQuery $query): AnonymousResourceCollection
     {
-        $restaurants = Restaurant::with('dishes')
-            ->paginate(10);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Restaurants retrieved successfully.',
-            RestaurantResource::collection($restaurants)
-        ], 200);
+        return RestaurantResource::collection($query->execute($request));
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreRestaurantRequest $request): JsonResponse
+    public function store(StoreRestaurantRequest $request, CreateRestaurantAction $action): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'area' => 'required|string',
-            'phone' => 'required|string',
-            'opening_hours' => 'required|string',
-        ]);
-
-        $restaurant = Restaurant::create($validated);
+        $restaurant = $action->execute($request->validated());
 
         return response()->json([
-            'success' => true,
             'message' => 'Restaurant created successfully',
-            'data' => $restaurant
+            'data'    => new RestaurantResource($restaurant),
         ], 201);
-
     }
 
     /**
      * Display the specified resource.
      */
-    public function show($id)
+    public function show(Restaurant $restaurant): RestaurantResource
     {
-        $restaurant = Restaurant::with('dishes')->find($id);
-
-        if (!$restaurant) {
-            return response()->json(['message' => 'Restaurant not found'], 404);
-        }
-
-        return response()->json($restaurant);
-
+        return new RestaurantResource($restaurant->load('dishes'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateRestaurantRequest $request, $id)
+    public function update(UpdateRestaurantRequest $request, Restaurant $restaurant, UpdateRestaurantAction $action): JsonResponse
     {
-        $restaurant = Restaurant::find($id);
-
-        if (!$restaurant) {
-            return response()->json(['message' => 'Restaurant not found'], 404);
-        }
-
-        $validated = $request->validate([
-            'name' => 'sometimes|string|max:255',
-            'area' => 'sometimes|string',
-            'phone' => 'sometimes|string',
-            'opening_hours' => 'sometimes|string',
-        ]);
-
-        $restaurant->update($validated);
+        $restaurant = $action->execute($restaurant, $request->validated());
 
         return response()->json([
             'message' => 'Restaurant updated successfully',
-            'data' => $restaurant
-        ], 201);
-
+            'data'    => new RestaurantResource($restaurant),
+        ], 200);
     }
 
     /**

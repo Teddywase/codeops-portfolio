@@ -2,49 +2,39 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Dishes\CreateDishAction;
+use App\Actions\Dishes\UpdateDishAction;
 use App\Http\Requests\Api\V1\IndexDishRequest;
+use App\Http\Requests\Api\V1\StoreDishRequest;
+use App\Http\Requests\Api\V1\UpdateDishRequest;
 use App\Models\Dish;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\DishResource;
+use App\Queries\ListDishesQuery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class DishController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(IndexDishRequest $request): JsonResponse
+    public function index(IndexDishRequest $request, ListDishesQuery $query): AnonymousResourceCollection
     {
-        $dishes = Dish::query()
-            ->with('restaurant')
-            ->filter($request->filters())
-            ->paginate($request->input('per_page', 15));
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Dishes retrieved successfully.',
-            DishResource::collection($dishes),
-        ], 200);
-
+        return DishResource::collection($query->execute($request));
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreDishRequest $request, CreateDishAction $action): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string',
-            'restaurant_id' => 'required|exists:restaurants,id',
-            'price_in_santim' => 'required|integer',
-            'is_fasting' => 'boolean',
-        ]);
+        $dish = $action->execute($request->validated());
 
-        $dish = Dish::create($validated);
         return response()->json([
             'message' => 'Dish created successfully.',
-            'data' => $dish,
+            'data' => new DishResource($dish),
         ], 201);
     }
 
@@ -61,24 +51,14 @@ class DishController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(UpdateDishRequest $request, Dish $dish, UpdateDishAction $action): JsonResponse
     {
-        $dish = Dish::find($id);
+        $dish = $action->execute($dish, $request->validated());
 
-        $validated = $request->validate([
-            'name' => 'sometimes|string|max:255',
-            'restaurant_id' => 'sometimes|exists:restaurants,id',
-            'price_in_santim' => 'sometimes|integer|min:0',
-            'is_fasting' => 'sometimes|boolean',
-        ]);
-
-        $dish->update($validated);
-
-        
         return response()->json([
             'message' => 'Dish updated successfully',
-            'data' => $dish->fresh()
-        ], 201);
+            'data' => new DishResource($dish),
+        ], 200);
     }
 
     /**
