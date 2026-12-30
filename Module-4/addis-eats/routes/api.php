@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DishController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\RestaurantController;
@@ -11,6 +12,11 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::prefix('v1')->group(function () {
+
+    Route::controller(AuthController::class)->group(function (){
+        Route::post('/register', 'register');
+        Route::post('/login', 'login');
+    });
 
     Route::controller(DishController::class)->group(function () {
         Route::get('/dishes', 'index');

@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\DomainConflictException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -10,16 +11,16 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
-        api: __DIR__.'/../routes/api.php',
-        commands: __DIR__.'/../routes/console.php',
+        web: __DIR__ . '/../routes/web.php',
+        api: __DIR__ . '/../routes/api.php',
+        commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-         // 1. Force JSON responses for all API routes
+        // 1. Force JSON responses for all API routes
         $exceptions->shouldRenderJsonWhen(function (Request $request, Throwable $e) {
             return $request->is('api/*') || $request->expectsJson();
         });
@@ -29,7 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('api/*')) {
                 return response()->json([
                     'message' => 'The given data was invalid.',
-                    'errors'  => $e->errors(),
+                    'errors' => $e->errors(),
                 ], 422);
             }
         });
@@ -39,7 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('api/*')) {
                 return response()->json([
                     'message' => 'Resource not found.',
-                    'error'   => 'The requested ' . class_basename($e->getModel()) . ' does not exist.',
+                    'error' => 'The requested ' . class_basename($e->getModel()) . ' does not exist.',
                 ], 404);
             }
         });
@@ -51,5 +52,14 @@ return Application::configure(basePath: dirname(__DIR__))
                     'message' => 'Endpoint or resource not found.',
                 ], 404);
             }
+        });
+
+        $exceptions->render(function (DomainConflictException $e, $request) {
+            return response()->json([
+                'error' => [
+                    'code' => $e->errorCode,
+                    'message' => $e->getMessage(),
+                ],
+            ], $e->status);
         });
     })->create();
