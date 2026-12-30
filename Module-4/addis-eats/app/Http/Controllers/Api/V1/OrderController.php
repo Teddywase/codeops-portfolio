@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Orders\PlaceOrderAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\IndexOrderRequest;
+use App\Http\Requests\Api\V1\StoreOrderRequest;
 use App\Http\Requests\Api\V1\UpdateOrderStatusRequest;
 use App\Http\Resources\Api\V1\OrderResource;
 use App\Models\Order;
@@ -42,5 +44,15 @@ class OrderController extends Controller
         $order->update(['status' => $request->validated('status')]);
 
         return response()->json(['message' => 'Order status updated', 'data' => $order->fresh()]);
+    }
+
+    public function store(StoreOrderRequest $request, PlaceOrderAction $action): JsonResponse
+    {
+        $order = $action->execute($request->user()->id, $request->validated());
+
+        return response()->json([
+            'message' => 'Order placed successfully.',
+            'data' => new OrderResource($order),
+        ], 201);
     }
 }

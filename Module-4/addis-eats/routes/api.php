@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DishController;
 use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\RestaurantController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -13,7 +14,7 @@ Route::get('/user', function (Request $request) {
 
 Route::prefix('v1')->group(function () {
 
-    Route::controller(AuthController::class)->group(function (){
+    Route::controller(AuthController::class)->group(function () {
         Route::post('/register', 'register');
         Route::post('/login', 'login');
     });
@@ -35,14 +36,22 @@ Route::prefix('v1')->group(function () {
         Route::delete('/restaurants/{id}', 'destroy')->whereNumber('id');
     });
 
-    Route::controller(OrderController::class)->group(function (){
+    Route::controller(OrderController::class)->group(function () {
         Route::get('/orders', 'index');
         Route::get('/orders/{order}', 'show');
         Route::get('/orders/{order}/status', 'status');
         Route::patch('/orders/{order}/status', 'updateStatus');
     });
 
-    Route::get('/me', fn (\Illuminate\Http\Request $request) => $request->user());
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('orders', [OrderController::class, 'store']);
+    });
+
+
+    Route::get('/me', fn(\Illuminate\Http\Request $request) => $request->user());
+
+    Route::post('webhooks/payments', PaymentWebhookController::class)
+        ->middleware('verify.webhook');
 
 });
 
