@@ -14,6 +14,7 @@ use App\Queries\ListDishesQuery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 
 class DishController extends Controller
 {
@@ -30,6 +31,7 @@ class DishController extends Controller
      */
     public function store(StoreDishRequest $request, CreateDishAction $action): JsonResponse
     {
+        Gate::authorize('create', Dish::class);
         $dish = $action->execute($request->validated());
 
         return response()->json([
@@ -53,6 +55,8 @@ class DishController extends Controller
      */
     public function update(UpdateDishRequest $request, Dish $dish, UpdateDishAction $action): JsonResponse
     {
+        Gate::authorize('update', $dish);
+        
         $dish = $action->execute($dish, $request->validated());
 
         return response()->json([

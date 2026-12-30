@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\DishController;
+use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\RestaurantController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,15 @@ Route::prefix('v1')->group(function () {
         Route::patch('/restaurants/{id}', 'update')->whereNumber('id');
         Route::delete('/restaurants/{id}', 'destroy')->whereNumber('id');
     });
+
+    Route::controller(OrderController::class)->group(function (){
+        Route::get('/orders', 'index');
+        Route::get('/orders/{order}', 'show');
+        Route::get('/orders/{order}/status', 'status');
+        Route::patch('/orders/{order}/status', 'updateStatus');
+    });
+
+    Route::get('/me', fn (\Illuminate\Http\Request $request) => $request->user());
 
 });
 
